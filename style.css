@@ -73,3 +73,18 @@ nav button.active{background:#fff;color:#143b3c;border-color:#fff}
 .archiveRoleRow .archiveRole{margin:0}.archiveBookmark{padding:2px 6px;font-size:11px}
 .archiveBookmark[aria-pressed=true]{background:#d7eae1;color:#204e3c;border-color:#43836d}
 @media(max-width:760px){.archiveShelf{max-height:360px}.archiveSeriesBooks{grid-template-columns:1fr}.shelfFilters select{max-width:100%}}
+/* Personal reading index: project and volume order, highlights on paper. */
+.archiveIndexFilters{gap:8px;align-items:center}
+.archiveIndexFilters select{max-width:min(100%,290px)}
+.archiveIndexFilters input[type=search]{flex:1;min-width:min(100%,210px)}
+.readingIndexGroup{margin:24px 0;border-top:2px solid #b7c9bd;padding-top:12px}
+.readingIndexGroup>h4{font-size:18px;color:#28564a;margin:0 0 12px}
+.readingIndexBook{background:#f9faf7;border:1px solid #dce1d8;border-radius:9px;padding:14px;margin:10px 0}
+.readingIndexBook>h4{margin:0;font-size:16px;color:#213b38;overflow-wrap:anywhere}
+.readingIndexCard{--mark:#f4df71;border-left:4px solid var(--mark);background:white;padding:12px 15px;margin:10px 0;border-radius:0 6px 6px 0}
+.readingIndexCard.green{--mark:#92ce91}.readingIndexCard.blue{--mark:#8bbdee}.readingIndexCard.pink{--mark:#efb0cd}.readingIndexCard.purple{--mark:#bcafe8}
+.readingIndexMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.readingIndexMeta button{font-size:12px}
+.readingIndexQuote{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:16px;background:color-mix(in srgb,var(--mark) 28%,white);padding:10px 12px}
+.readingIndexReflection{margin-top:10px;color:#28564a;overflow-wrap:anywhere}
+.readingIndexReflection strong{font-size:12px}.readingIndexReflection p{white-space:pre-wrap;margin:4px 0 0;color:#243b35;line-height:1.7}

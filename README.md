@@ -105,3 +105,8 @@ node tests/research-test.cjs
 - Navigate to previous/next volume of the same project and scope. Chapter index uses user messages as chapter starts; initial assistant-only material gets its own chapter. Show annotation counts and jump to the message.
 - Each message has a manual reading bookmark. Reopen at the saved message, mark finished explicitly, or reset. Bookmarks are not measured reading time or automatic completion. Optional reading metadata persists in IndexedDB and archive backup; older archives remain valid.
 - No cloud or extension changes; transcripts and bookmarks remain local, unencrypted. No change to the curated knowledge bank schema.
+
+## V0.013 — Personal reading index
+- In Conversation Reader, choose Personal reading index. Group excerpts by project and volume, in original message/offset order; chapter and message locators are included. Personal scope by default, with examples visibly separated. Filter by project, volume, color, and literal search across title/code/quote/note.
+- Three viewing modes: highlights plus notes, highlights only, and personal notes only (omits empty notes). Return to the matching frozen original message.
+- Copy or export every matching item in the current view, including results beyond the visible 100-item page, as plain text. Include the volume code/title, frozen timestamp and message locator; no source URLs or unselected transcript. Export is unencrypted and not an archive backup. No automatic AI summary, cloud transmission, additional data storage or schema change.

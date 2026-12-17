@@ -50,5 +50,39 @@ function shelf(archives,opts={}){
  const byCode=(a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}),byRecent=(a,b)=>String(readState(b)?.updatedAt||b.frozenAt).localeCompare(String(readState(a)?.updatedAt||a.frozenAt))||byCode(a,b);
  return [...out.values()].sort((a,b)=>Number(a.example)-Number(b.example)||(!a.project)-(!b.project)||a.project.localeCompare(b.project,undefined,{numeric:true})).map(g=>({...g,books:g.books.sort(opts.sort==='recent'?byRecent:opts.sort==='desc'?(a,b)=>byCode(b,a):byCode)}))
 }
-const api={COLORS,code,freeze,makeAnnotation,segments,validate,search,record,project,checkpoint,readState,chapters,shelf};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
+// The reading index is derived from existing annotations, never from unsaved transcript text.
+function readingIndex(archives,opts={}){
+ const matches=search(archives,{query:opts.query,color:opts.color,scope:opts.scope||'personal',archive:opts.archive,notesOnly:opts.view==='notes'});
+ const byBook=new Map();
+ for(const {archive:a,annotation:n} of matches){
+  if(opts.project!=null&&project(a)!==opts.project)continue;
+  if(!byBook.has(a.id))byBook.set(a.id,[]);byBook.get(a.id).push(n)
+ }
+ return shelf(archives,{scope:opts.scope||'personal',project:opts.project}).map(g=>{
+  const books=g.books.filter(a=>byBook.has(a.id)).map(a=>{
+   const chaptersForBook=chapters(a),marks=byBook.get(a.id).sort((a,b)=>a.index-b.index||a.start-b.start||a.end-b.end||a.id.localeCompare(b.id));
+   let ci=0;
+   const entries=marks.map(n=>{while(ci+1<chaptersForBook.length&&chaptersForBook[ci].end<n.index)ci++;return {annotation:n,chapter:chaptersForBook[ci].number}})
+   return {archive:a,entries}
+  });
+  return {project:g.project,example:g.example,books,count:books.reduce((n,b)=>n+b.entries.length,0)}
+ }).filter(g=>g.count)
+}
+function indexText(groups,view,labels){
+ const lines=[labels.heading,labels.disclaimer,''];
+ for(const g of groups){
+  lines.push('=== '+(g.project||labels.other)+(g.example?' · '+labels.example:'')+' ===','');
+  for(const {archive:a,entries} of g.books){
+   lines.push(a.id+' · '+a.title,'['+labels.snapshot+': '+a.frozenAt+']','');
+   for(const {annotation:n,chapter} of entries){
+    lines.push(labels.chapter+' '+chapter+' · '+a.id+' #'+n.index+' ['+labels.colors[n.color]+']');
+    if(view!=='notes')lines.push(labels.quote+': '+n.quote);
+    if(view!=='quotes'&&n.note.trim())lines.push(labels.note+': '+n.note);
+    lines.push('')
+   }
+  }
+ }
+ return lines.join('\n')
+}
+const api={COLORS,code,freeze,makeAnnotation,segments,validate,search,record,project,checkpoint,readState,chapters,shelf,readingIndex,indexText};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
 })(globalThis);
