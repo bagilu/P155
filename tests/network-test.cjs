@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),W=require('../wiki.js'),T=require('../tree.js'),N=require('../network.js');
+const mk=(id,type)=>({id,type,title:id,content:'Synthetic '+id,language:'en',status:'claim',source:'https://chatgpt.com/c/'+id,sourceTitle:'Test',refs:[1],tags:[],evidence:[],reviewed:true});
+let s=N.reconcile(T.reconcile(W.fromBackup({schema:'p155.bank.v4',items:[mk('k','knowledge'),mk('t','term'),mk('u','term'),mk('i','idea')],terms:[],ideas:[],topics:[]})));
+const term=s.items.find(x=>x.id==='t').termId,other=s.items.find(x=>x.id==='u').termId,idea=s.items.find(x=>x.id==='i').ideaId;
+s=T.create(s,'AI');const a=s.topics.at(-1).id;s=T.create(s,'GEO',a);const b=s.topics.at(-1).id;s=T.edit(s,b,{links:[{type:'term',id:term}]});s=W.editIdea(s,idea,{termIds:[term]});
+let graph=N.graph(s);assert.equal(graph.nodes.length,6);assert.equal(graph.edges.length,3);assert.equal(graph.edges.filter(x=>x.manual).length,0);
+const t={type:'term',id:term},u={type:'term',id:other},k={type:'knowledge',id:'k'};
+s=N.add(s,t,k,'related','first');assert.throws(()=>N.add(s,k,t,'related','reverse duplicate'));assert.throws(()=>N.add(s,t,t,'supports','self'));assert.throws(()=>N.add(s,t,{type:'term',id:'missing'},'supports','no node'));
+s=N.add(s,u,k,'related','second');s=N.add(s,k,t,'challenges','direction');s=N.remap(T.remap(W.merge(s,term,other),'term',other,term),'term',other,term);assert.equal(s.relations.length,2);assert(s.relations.find(e=>e.kind==='related').note.includes('second'));
+graph=N.graph(s);assert.equal(graph.nodes.length,5);assert.equal(graph.edges.filter(e=>e.manual).length,2);
+const focus=N.subset(graph,{focus:N.key('term',term)});assert(focus.nodes.some(n=>n.id==='k'));assert.equal(N.subset(graph,{manualOnly:true}).nodes.length,2);assert.equal(N.subset(graph,{query:'GEO'}).nodes.length,1);
+const restored=N.reconcile(T.reconcile(W.fromBackup(JSON.parse(JSON.stringify(W.backup(s))))));assert.deepEqual(restored,s);
+s=N.reconcile({...s,items:s.items.filter(i=>i.id!=='k')});assert.equal(s.relations.length,0);
+assert.throws(()=>N.validate([{id:'x',from:t,to:t,kind:'related'}]));
+console.log('Network derived links, directed and symmetric relation validation, merge remap, filtering, v5 migration and backup roundtrip: PASS');
