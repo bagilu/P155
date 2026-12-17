@@ -23,15 +23,15 @@ function sync(state,items){const terms=state.terms.map(profile),old=new Map(term
  }
  return syncResearch({...state,items:next,terms});
 }
-function fromBackup(d){if(!d||!['p155.bank.v1','p155.bank.v2','p155.bank.v3'].includes(d.schema)||!Array.isArray(d.items)||d.items.length>20000)throw Error('Invalid backup');if(d.schema!=='p155.bank.v1'&&(!Array.isArray(d.terms)||d.terms.length>20000))throw Error('Invalid terms');
+function fromBackup(d){if(!d||!['p155.bank.v1','p155.bank.v2','p155.bank.v3','p155.bank.v4'].includes(d.schema)||!Array.isArray(d.items)||d.items.length>20000)throw Error('Invalid backup');if(d.schema!=='p155.bank.v1'&&(!Array.isArray(d.terms)||d.terms.length>20000))throw Error('Invalid terms');
  const items=d.items.map(item),terms=(d.schema!=='p155.bank.v1'?d.terms:[]).map(profile);
  if(new Set(items.map(x=>x.id)).size!==items.length||new Set(terms.map(x=>x.id)).size!==terms.length)throw Error('Duplicate ids');
- if(d.schema==='p155.bank.v3'&&(!Array.isArray(d.ideas)||d.ideas.length>20000))throw Error('Invalid ideas');
- const ideas=(d.schema==='p155.bank.v3'?d.ideas:[]).map(ideaProfile);
+ if(['p155.bank.v3','p155.bank.v4'].includes(d.schema)&&(!Array.isArray(d.ideas)||d.ideas.length>20000))throw Error('Invalid ideas');
+ const ideas=(['p155.bank.v3','p155.bank.v4'].includes(d.schema)?d.ideas:[]).map(ideaProfile);if(d.schema==='p155.bank.v4'&&!Array.isArray(d.topics))throw Error('Invalid topics');
  if(new Set(ideas.map(x=>x.id)).size!==ideas.length)throw Error('Duplicate idea ids');
- return sync({terms,ideas},items);
+ return sync({terms,ideas,topics:d.schema==='p155.bank.v4'?d.topics:[]},items);
 }
-function backup(s){return {schema:'p155.bank.v3',exportedAt:new Date().toISOString(),items:s.items,terms:s.terms,ideas:s.ideas||[]}}
+function backup(s){return {schema:'p155.bank.v4',exportedAt:new Date().toISOString(),items:s.items,terms:s.terms,ideas:s.ideas||[],topics:s.topics||[]}}
 function fingerprint(x){return JSON.stringify([x.type,x.example,x.source,x.sourceTitle,x.language,normalize(x.title),x.content,x.status,[...x.refs].sort((a,b)=>a-b),x.evidence.map(e=>[e.index,e.role,e.turnKey,e.id])])}
 function add(s,records){const seen=new Set(s.items.map(fingerprint)),items=s.items.slice();let added=0;for(const raw of records){const x=item(raw),k=fingerprint(x);if(seen.has(k))continue;seen.add(k);items.push(x);added++}return {state:sync(s,items),added,skipped:records.length-added}}
 function edit(s,id,changes){const p=s.terms.find(x=>x.id===id);if(!p)throw Error('Missing term');const n=snapshot({...p,...changes});if(!n.title)throw Error('Empty title');if(JSON.stringify(snapshot(p))===JSON.stringify(n))return s;const at=new Date().toISOString();return {...s,terms:s.terms.map(t=>t.id===id?{...t,...n,updatedAt:at,history:[...t.history,{...snapshot(t),at,action:'edit'}]}:t)}}

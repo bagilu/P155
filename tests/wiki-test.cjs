@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),W=require('../wiki.js');
+const record=(id,title='GEO',source='https://chatgpt.com/c/a',content='Definition A',language='en',example=false)=>({id,title,type:'term',status:'definition',source,sourceTitle:source,content,language,refs:[1,2],tags:['research'],reviewed:true,example,evidence:[{index:1,role:'user',id:'id1',turnKey:'t1'}]});
+const a=record('a'),b=record('b','ＧＥＯ','https://chatgpt.com/c/b','Definition B');
+let state=W.fromBackup({schema:'p155.bank.v1',items:[a,b]});assert.equal(state.terms.length,1);assert.equal(state.items.length,2);assert.equal(W.groups(state)[0].sources,2);assert.equal(state.items[0].termId,state.items[1].termId);assert.equal(state.terms[0].definition,'');
+const dup=W.add(state,[record('new')]);assert.equal(dup.skipped,1);assert.equal(dup.state.items.length,2);
+const g=state.terms[0].id;state=W.edit(state,g,{title:'Generative Engine Optimization',aliases:['GEO'],definition:'My own synthesis'});assert.equal(state.terms[0].history.length,1);assert.equal(state.items[0].content,'Definition A');
+state=W.add(state,[record('c','生成式引擎最佳化','https://chatgpt.com/c/c','Chinese definition','zh-Hant')]).state;assert.equal(state.terms.length,2);
+const other=state.terms.find(t=>t.id!==g).id;state=W.edit(state,other,{definition:'Chinese synthesis'});state=W.merge(state,g,other);assert.equal(state.terms.length,1);assert.equal(state.items.length,3);assert.equal(state.terms[0].definition,'My own synthesis');assert(state.terms[0].history.some(h=>h.definition==='Chinese synthesis'));assert(state.terms[0].aliases.includes('生成式引擎最佳化'));assert.equal(W.groups(state)[0].sources,3);
+state=W.split(state,g,'c');assert.equal(state.terms.length,2);assert.notEqual(state.items.find(i=>i.id==='c').termId,g);assert.equal(state.items.length,3);
+state=W.add(state,[record('d','Generative Engine Optimization','https://chatgpt.com/c/demo','Sample','en',true)]).state;assert.equal(state.terms.length,3);assert.throws(()=>W.merge(state,g,state.items.find(x=>x.id==='d').termId));
+const restored=W.fromBackup(JSON.parse(JSON.stringify(W.backup(state))));assert.deepEqual(restored,state);
+assert.throws(()=>W.fromBackup({schema:'p155.bank.v1',items:[a,a]}));assert.throws(()=>W.fromBackup({schema:'p155.bank.v1',items:[{...a,type:'x'}]}));assert.equal(W.fromBackup({schema:'p155.bank.v1',items:[{...a,source:'javascript:alert(1)',rawTranscript:'private'}]}).items[0].source,'');assert(!JSON.stringify(W.backup(restored)).includes('rawTranscript'));
+const next=W.sync(state,state.items.filter(x=>x.id!=='a'));assert.equal(next.items.length,state.items.length-1);assert.equal(next.terms.find(x=>x.id===g).definition,'My own synthesis');
+console.log('TermWiki migration, exact name grouping, duplicate prevention, curation/history, merge/split, demo isolation, roundtrip backup and validation: PASS');

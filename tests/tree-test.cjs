@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),W=require('../wiki.js'),T=require('../tree.js');
+const mk=(id,type)=>({id,type,title:'Title '+id,content:'Synthetic '+id,language:'en',status:'claim',source:'https://chatgpt.com/c/'+id,sourceTitle:'Test',refs:[1],tags:[],evidence:[],reviewed:true});
+let s=T.reconcile(W.fromBackup({schema:'p155.bank.v3',items:[mk('k','knowledge'),mk('a','term'),mk('b','term'),mk('i','idea')],terms:[],ideas:[]}));
+assert.equal(s.topics.length,0);
+s=T.create(s,'AI');const a=s.topics.at(-1).id;s=T.create(s,'GEO',a);const b=s.topics.at(-1).id;s=T.create(s,'Statistics');const c=s.topics.at(-1).id;
+const term=s.items.find(x=>x.id==='a').termId,other=s.items.find(x=>x.id==='b').termId,idea=s.items.find(x=>x.id==='i').ideaId;
+s=T.edit(s,b,{links:[{type:'term',id:term},{type:'idea',id:idea},{type:'knowledge',id:'k'},{type:'term',id:term}]});s=T.edit(s,c,{links:[{type:'term',id:term},{type:'term',id:other}]});
+assert.equal(s.topics.find(x=>x.id===b).links.length,3);assert.equal(T.catalog(s).unassigned.length,0);
+assert.throws(()=>T.edit(s,a,{parentId:b}));assert.throws(()=>T.edit(s,b,{parentId:b}));assert.throws(()=>T.edit(s,b,{parentId:'nonexistent'}));assert.throws(()=>T.remove(s,a));assert.throws(()=>T.validate([{id:'1',title:'A',parentId:'2'},{id:'2',title:'B',parentId:'1'}]));
+s=T.edit(s,b,{parentId:c});assert.equal(s.topics.find(x=>x.id===b).parentId,c);
+s=T.remap(W.merge(s,term,other),'term',other,term);assert.equal(s.topics.find(x=>x.id===c).links.length,1);
+s=T.remove(s,b);assert.equal(s.items.length,4);assert.equal(T.catalog(s).unassigned.length,2);assert.equal(s.topics.length,2);
+const restored=T.reconcile(W.fromBackup(JSON.parse(JSON.stringify(W.backup(s)))));assert.deepEqual(restored,s);
+assert.throws(()=>T.reconcile(W.fromBackup({schema:'p155.bank.v4',items:[],terms:[],ideas:[],topics:[{id:'n',title:'Bad',parentId:'n'}]})));
+assert.equal(T.reconcile({...s,terms:[]}).topics.find(x=>x.id===c).links.length,0);
+console.log('Knowledge Tree hierarchy, cycle prevention, multi-topic links, non-destructive removal, merge remapping, uncategorized catalog, v4 roundtrip: PASS');
