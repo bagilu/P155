@@ -54,3 +54,12 @@ node tests/research-test.cjs
 - 備份 p155.bank.v5，支援 v1–v4；同網站讀取既存 V0.004 資料，原儲存 key 保留。未接雲端資料庫，請僅以非敏感資料測試。
 - 不做 AI 自動推論或自動生成語意關係；畫面顯示的是已整理的實際連結，不是統計因果模型。
 - 新增 node tests/network-test.cjs；既有各項核心測試通過。
+
+## V0.006 — private cloud test
+
+- Existing local workspaces are unchanged; users can sign in to the separate cloud workspace and explicitly save curated knowledge. Login itself never uploads local data.
+- The first authorized account is provisioned separately by the database administrator using the shared Auth account. No public registration or project-role self-grant.
+- The cloud data stays in browser memory while signed in. No Auth token or cloud workspace is written to localStorage; sign-out clears cloud UI and returns to the local workspace. Downloads are explicit. Avoid confidential data until full end-to-end acceptance; shared-origin GitHub Pages is not a dedicated security origin and the database is not end-to-end encrypted.
+- Database: Dublin01, private schema `p155_data`, owner-bound RLS policies, invoker functions `public.p155_load` and `public.p155_save`; anonymous execution revoked. Existing Auth and other P projects unchanged. The migration is `sql/P155_cloud_v006.sql`. Separate initial access provisioning is not included in the public repository.
+- Snapshot uses p155.bank.v5 and an optimistic revision number. Maximum serialized JSON is 2 MB at the server, conservative 1.9 MB in the browser. An outdated save returns a conflict without overwrite. Export the current backup before reloading. A full snapshot is intentional for this proof of concept; future normalized data model can follow.
+- Database role-simulated tests: approved load/create/update, unauthorized load/save, RLS isolation, stale revision rejection, unknown top-level key rejection, anon privilege check, transaction rollback. Security advisors show no findings named P155 at deployment time. Other projects were not altered. Five existing Node tests pass; optional browser test requires an installed Chromium binary. Real-account login and cross-device acceptance remain pending.
