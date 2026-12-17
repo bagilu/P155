@@ -20,5 +20,18 @@ function validate(a){
  if(typeof a.frozenAt!=='string'||!Number.isFinite(Date.parse(a.frozenAt)))throw Error('invalid');r.frozenAt=a.frozenAt;
  const ids=new Set();r.annotations=a.annotations.map(m=>{if(typeof m.id!=='string'||ids.has(m.id))throw Error('invalid');ids.add(m.id);const n=makeAnnotation(r,m.index,m.start,m.end,m.color,m.note,m.id);if(n.quote!==m.quote)throw Error('invalid');n.createdAt=String(m.createdAt||r.frozenAt);return n});return r;
 }
-const api={COLORS,code,freeze,makeAnnotation,segments,validate};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
+function search(archives,opts={}){
+ const norm=v=>String(v||'').normalize('NFKC').toLowerCase(),words=norm(opts.query).trim().split(/\s+/).filter(Boolean),out=[];
+ for(const a of archives){if(opts.archive&&a.id!==opts.archive||opts.scope==='personal'&&a.example||opts.scope==='example'&&!a.example)continue;
+ for(const n of a.annotations){if(opts.color&&n.color!==opts.color||opts.notesOnly&&!n.note.trim())continue;
+ const hay=norm([a.id,a.title,n.quote,n.note].join(' '));if(words.every(w=>hay.includes(w)))out.push({archive:a,annotation:n})}}
+ return out.sort((a,b)=>String(b.annotation.createdAt).localeCompare(String(a.annotation.createdAt))||a.archive.id.localeCompare(b.archive.id));
+}
+function record(a,n,fields,id){
+ if(!a.annotations.some(x=>x.id===n.id&&x.index===n.index&&x.start===n.start&&x.end===n.end&&x.quote===n.quote)||a.messages[n.index-1]?.text.slice(n.start,n.end)!==n.quote)throw Error('source mismatch');
+ const title=String(fields.title||'').trim(),content=String(fields.content||'').trim();
+ if(!title||title.length>300||!content||content.length>20000||!['term','idea','knowledge'].includes(fields.type)||!['zh-Hant','en','ja','und'].includes(fields.language))throw Error('invalid');
+ const m=a.messages[n.index-1];return {id,type:fields.type,title,content,tags:String(fields.tags||'').split(/[,，]/).map(v=>v.trim()).filter(Boolean),language:fields.language,status:fields.type==='idea'?'question':'claim',source:fields.includeSource&&!a.example?a.source:'',sourceTitle:a.id+' · '+a.title,capturedAt:a.capturedAt,savedAt:new Date().toISOString(),refs:[n.index],evidence:[{index:n.index,role:m.role,turnKey:fields.includeSource?m.turnKey:'',id:fields.includeSource?m.id:''}],reviewed:true,example:a.example,archiveRef:{code:a.id,frozenAt:a.frozenAt,annotationId:n.id,index:n.index,start:n.start,end:n.end}};
+}
+const api={COLORS,code,freeze,makeAnnotation,segments,validate,search,record};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
 })(globalThis);

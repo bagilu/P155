@@ -38,3 +38,15 @@ nav button.active{background:#fff;color:#143b3c;border-color:#fff}
 .archiveNoteCard.green{border-color:#75ac72}.archiveNoteCard.blue{border-color:#75abc9}.archiveNoteCard.pink{border-color:#da8eab}.archiveNoteCard.purple{border-color:#aa8bce}
 .archiveJump{padding:2px 7px;font-size:12px}.archiveNoteCard textarea{font-size:13px}.archiveNoteCard .actions button,.archiveTools button{font-size:13px;padding:6px 8px}
 @media(max-width:760px){.archiveLayout{grid-template-columns:1fr}.archiveMargin{position:static}#archiveText{max-height:55vh}#archiveAnnotations{max-height:45vh}}
+.archiveModes{margin:10px 0 18px;border-bottom:1px solid #d7e2db;padding-bottom:12px}
+.archiveOverviewFilters input[type=search]{flex:1;min-width:220px}
+.archiveGlobalResults{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.archiveGlobalResults .archiveNoteCard{padding:14px;overflow-wrap:anywhere}
+.archiveGlobalNote{white-space:pre-wrap;max-height:180px;overflow:auto}
+.archiveGlobalResults .archiveExcerpt{max-height:180px;margin:8px 0}
+#archiveGlobalMore{margin-top:12px}
+#archiveTransferForm label{display:block;margin:10px 0}
+#archiveTransferTitle,#archiveTransferTags{width:100%;display:block}
+#archiveTransferForm .archiveSourceChoice{display:flex;align-items:center;gap:8px}
+.archiveFocused{outline:2px solid #24675d;outline-offset:-2px;border-radius:6px}
+.archiveBacklink button{font-size:13px}

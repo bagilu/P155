@@ -8,3 +8,17 @@ const seg=A.segments(a.messages[0].text,a.annotations);assert.equal(seg.map(x=>x
 assert.throws(()=>A.makeAnnotation(a,1,0,999,'yellow','','x'));assert.throws(()=>A.freeze(c,'bad code'));
 assert.throws(()=>A.validate({...a,annotations:[{...n,quote:'altered'}]}));assert.throws(()=>A.validate({...a,source:'https://example.com/'}));assert.throws(()=>A.validate({...a,annotations:[n,n]}));
 console.log('archive: freeze, exact offsets, overlap, restore validation passed');
+const W=require('../wiki.js');
+const ex=A.freeze(c,'DEMO-02',true);ex.annotations.push(A.makeAnnotation(ex,1,0,3,'pink','找證據','ex1'));
+assert.equal(A.search([a,ex],{query:'第一段',scope:'personal'}).length,1);
+assert.equal(A.search([a,ex],{query:'demo-02 找證據',scope:'all',color:'pink',notesOnly:true}).length,1);
+assert.equal(A.search([a,ex],{archive:'P155-01',color:'pink'}).length,0);
+const record=A.record(a,n,{title:'統計',content:'整理內容',type:'term',language:'zh-Hant',tags:'研究,教學'},'r1');
+assert.equal(record.source,'');assert.equal(record.evidence[0].id,'');assert.equal(record.content,'整理內容');assert.equal(record.archiveRef.code,'P155-01');
+let state=W.fromBackup({schema:'p155.bank.v1',items:[]});state=W.add(state,[record]).state;
+assert.deepEqual(W.fromBackup(W.backup(state)).items[0].archiveRef,record.archiveRef);
+assert.equal(W.add(state,[{...record,id:'r2'}]).skipped,1);
+const demoRecord=A.record(ex,ex.annotations[0],{title:'example',content:'test',type:'idea',language:'en',includeSource:true},'r3');
+assert.equal(demoRecord.example,true);assert.equal(demoRecord.source,'');
+assert.throws(()=>A.record(a,{...n,quote:'bad'},{title:'t',content:'x',type:'term',language:'en'},'r4'));
+console.log('archive: global filters, explicit transfer, reference roundtrip, example isolation and duplicate prevention passed');
