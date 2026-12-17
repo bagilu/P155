@@ -50,3 +50,26 @@ nav button.active{background:#fff;color:#143b3c;border-color:#fff}
 #archiveTransferForm .archiveSourceChoice{display:flex;align-items:center;gap:8px}
 .archiveFocused{outline:2px solid #24675d;outline-offset:-2px;border-radius:6px}
 .archiveBacklink button{font-size:13px}
+/* Book series and reading bookmarks */
+.shelfFilters{gap:8px;margin-bottom:12px}
+.shelfFilters input[type=search]{flex:1;min-width:min(100%,230px)}
+.archiveShelf{display:block;max-height:440px;overflow:auto;padding:4px 8px 8px}
+.archiveSeries{border:1px solid #d8e1db;border-radius:9px;background:#fff;margin:0 0 12px;padding:12px}
+.archiveSeriesHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.archiveSeriesHead h4{font-size:17px;color:#224f46;margin:0}
+.archiveSeriesBooks{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.archiveBook{border-radius:6px;background:#f9fbf8;padding:12px;align-content:start;gap:5px}
+.archiveBook strong{font-size:15px;color:#23675b}
+.archiveReadBadge{background:#eef2ed;color:#52665d;width:fit-content;padding:1px 7px;border-radius:4px}
+.archiveReadBadge.finished{background:#d5e9d8;color:#28583c}
+.archiveReaderNav{margin:10px 0 14px}
+.archiveReaderNav button{font-size:13px}
+.archiveProgress{background:#eef4ed;padding:8px 10px;border-left:3px solid #247366}
+#archiveTocPanel{border:1px solid #e1e1d4;border-radius:6px;padding:8px 12px;margin-bottom:12px;background:#fff}
+.archiveToc{max-height:260px;overflow:auto;display:grid;gap:4px;margin-top:8px}
+.archiveTocEntry{display:grid;grid-template-columns:2em 1fr;gap:3px 8px;text-align:left;overflow-wrap:anywhere;padding:6px 9px;font-size:13px}
+.archiveTocEntry small{grid-column:2}
+.archiveRoleRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.archiveRoleRow .archiveRole{margin:0}.archiveBookmark{padding:2px 6px;font-size:11px}
+.archiveBookmark[aria-pressed=true]{background:#d7eae1;color:#204e3c;border-color:#43836d}
+@media(max-width:760px){.archiveShelf{max-height:360px}.archiveSeriesBooks{grid-template-columns:1fr}.shelfFilters select{max-width:100%}}

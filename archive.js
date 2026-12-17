@@ -18,7 +18,7 @@ function validate(a){
  if(!a||a.schema!=='p155.archive.v1'||!Array.isArray(a.annotations)||a.annotations.length>10000)throw Error('invalid');
  const r=freeze(a,a.id,a.example);const u=new URL(a.source);if(u.protocol!=='https:'||!['chatgpt.com','chat.openai.com'].includes(u.hostname)||u.username||u.password)throw Error('invalid');u.search='';u.hash='';r.source=u.href;
  if(typeof a.frozenAt!=='string'||!Number.isFinite(Date.parse(a.frozenAt)))throw Error('invalid');r.frozenAt=a.frozenAt;
- const ids=new Set();r.annotations=a.annotations.map(m=>{if(typeof m.id!=='string'||ids.has(m.id))throw Error('invalid');ids.add(m.id);const n=makeAnnotation(r,m.index,m.start,m.end,m.color,m.note,m.id);if(n.quote!==m.quote)throw Error('invalid');n.createdAt=String(m.createdAt||r.frozenAt);return n});return r;
+ const ids=new Set();r.annotations=a.annotations.map(m=>{if(typeof m.id!=='string'||ids.has(m.id))throw Error('invalid');ids.add(m.id);const n=makeAnnotation(r,m.index,m.start,m.end,m.color,m.note,m.id);if(n.quote!==m.quote)throw Error('invalid');n.createdAt=String(m.createdAt||r.frozenAt);return n});if(a.reading){const pos=readState({...r,reading:a.reading});if(!pos)throw Error("invalid checkpoint");r.reading=pos}return r;
 }
 function search(archives,opts={}){
  const norm=v=>String(v||'').normalize('NFKC').toLowerCase(),words=norm(opts.query).trim().split(/\s+/).filter(Boolean),out=[];
@@ -33,5 +33,22 @@ function record(a,n,fields,id){
  if(!title||title.length>300||!content||content.length>20000||!['term','idea','knowledge'].includes(fields.type)||!['zh-Hant','en','ja','und'].includes(fields.language))throw Error('invalid');
  const m=a.messages[n.index-1];return {id,type:fields.type,title,content,tags:String(fields.tags||'').split(/[,，]/).map(v=>v.trim()).filter(Boolean),language:fields.language,status:fields.type==='idea'?'question':'claim',source:fields.includeSource&&!a.example?a.source:'',sourceTitle:a.id+' · '+a.title,capturedAt:a.capturedAt,savedAt:new Date().toISOString(),refs:[n.index],evidence:[{index:n.index,role:m.role,turnKey:fields.includeSource?m.turnKey:'',id:fields.includeSource?m.id:''}],reviewed:true,example:a.example,archiveRef:{code:a.id,frozenAt:a.frozenAt,annotationId:n.id,index:n.index,start:n.start,end:n.end}};
 }
-const api={COLORS,code,freeze,makeAnnotation,segments,validate,search,record};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
+function project(a){const m=/^([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*)-(\d+)$/.exec(a.id);return m?m[1]:''}
+function checkpoint(a,index,done=false,now=new Date().toISOString()){
+ if(!Number.isInteger(index)||index<1||index>a.messages.length||done&&index!==a.messages.length||!Number.isFinite(Date.parse(now)))throw Error('invalid checkpoint');
+ return {index,done:!!done,updatedAt:now}
+}
+function readState(a){try{const p=a.reading;return p?checkpoint(a,p.index,p.done===true,p.updatedAt):null}catch{return null}}
+function chapters(a){
+ const out=[];for(const m of a.messages){if(!out.length||m.role==='user'){const title=m.text.replace(/\s+/g,' ').trim().slice(0,90);out.push({number:out.length+1,start:m.index,end:m.index,title,role:m.role,marks:0})}else out.at(-1).end=m.index}
+ let j=0;const indexes=a.annotations.map(n=>n.index).sort((x,y)=>x-y);for(const index of indexes){while(j<out.length&&out[j].end<index)j++;if(j<out.length&&out[j].start<=index)out[j].marks++}return out
+}
+function shelf(archives,opts={}){
+ const normal=v=>String(v||'').normalize('NFKC').toLowerCase(),words=normal(opts.query).trim().split(/\s+/).filter(Boolean),out=new Map();
+ for(const a of archives){const p=project(a),r=readState(a);if(opts.project!==undefined&&opts.project!==null&&p!==opts.project||opts.scope==='personal'&&a.example||opts.scope==='example'&&!a.example||opts.reading==='unread'&&r||opts.reading==='started'&&(!r||r.done)||opts.reading==='done'&&!r?.done)continue;
+ const hay=normal([a.id,a.title,...(opts.fullText?a.messages.map(m=>m.text):[])].join(' '));if(!words.every(w=>hay.includes(w)))continue;const k=JSON.stringify([a.example,p]);if(!out.has(k))out.set(k,{project:p,example:a.example,books:[],marks:0,messages:0,done:0});const g=out.get(k);g.books.push(a);g.marks+=a.annotations.length;g.messages+=a.messages.length;if(r?.done)g.done++}
+ const byCode=(a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}),byRecent=(a,b)=>String(readState(b)?.updatedAt||b.frozenAt).localeCompare(String(readState(a)?.updatedAt||a.frozenAt))||byCode(a,b);
+ return [...out.values()].sort((a,b)=>Number(a.example)-Number(b.example)||(!a.project)-(!b.project)||a.project.localeCompare(b.project,undefined,{numeric:true})).map(g=>({...g,books:g.books.sort(opts.sort==='recent'?byRecent:opts.sort==='desc'?(a,b)=>byCode(b,a):byCode)}))
+}
+const api={COLORS,code,freeze,makeAnnotation,segments,validate,search,record,project,checkpoint,readState,chapters,shelf};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
 })(globalThis);
