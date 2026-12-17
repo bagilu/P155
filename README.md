@@ -72,3 +72,11 @@ node tests/research-test.cjs
 - Workspace switch clears the search UI and index, without cloud uploads. Existing p155.bank.v5 backups and V0.006 storage key are unchanged.
 - Review now includes Select all, Deselect all, and live selection counts; individual review and explicit save remain unchanged. Controls apply to pending rows only.
 - Six Node suites passed including retrieval identity, ranking, normalization, filtering, reasons, and example isolation. Full cloud end-to-end authentication remains pending.
+
+## V0.008 — knowledge curation
+
+- New curation workbench: queues for terms without synthesized definitions, differing extracted texts, no linked conversation, name/alias overlap groups, all terms and saved conversation source index. Personal knowledge is the default; examples can be inspected separately.
+- Name overlap is normalized exact equality (case/width/whitespace), not semantic equivalence. Compare two entries side by side; only explicit confirmation invokes the existing merge, keeping source records, revision history and remapped topic/network links. Differing text is not evidence of contradictory meanings.
+- Manual term creation adds a TermWiki profile with optional aliases and definition, no invented source record. Same normalized title/language for a personal term is rejected; cross-language or alias collisions are only suggestions.
+- Saved source index groups valid URLs and shows stored extracted record references. Missing URLs are separate records, not assumed to be the same conversation. No external data fetching or indexing of raw transcripts. Workspace switch/reset clears curation form and views.
+- No schema or cloud API change. Seven Node suites passed, including source grouping, example isolation, duplicate rejection, backup roundtrip and merge remapping. Account-based cross-device end-to-end acceptance remains pending.
