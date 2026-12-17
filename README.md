@@ -80,3 +80,11 @@ node tests/research-test.cjs
 - Manual term creation adds a TermWiki profile with optional aliases and definition, no invented source record. Same normalized title/language for a personal term is rejected; cross-language or alias collisions are only suggestions.
 - Saved source index groups valid URLs and shows stored extracted record references. Missing URLs are separate records, not assumed to be the same conversation. No external data fetching or indexing of raw transcripts. Workspace switch/reset clears curation form and views.
 - No schema or cloud API change. Seven Node suites passed, including source grouping, example isolation, duplicate rejection, backup roundtrip and merge remapping. Account-based cross-device end-to-end acceptance remains pending.
+
+## V0.009 — knowledge reuse
+
+- Select curated terms, research ideas, claims, and topics from search or the reuse workspace; term/idea/claim detail pages also offer an add/remove button.
+- Compose an editable discussion goal and one of five modes (concept synthesis, research design, critical review, literature search strategy, open discussion), with Chinese/English/Japanese response instructions. Preview the generated structured prompt; copy or download explicitly. No AI API call or automatic external transmission.
+- Includes only explicitly selected knowledge and relations between selected materials. K01/R01 references identify material and local saved source records. Original transcript text is not accessed. Curated records are not independently verified evidence. Optional source titles and sanitized URLs are off by default; extracted summaries can be omitted, except when a term/idea has no synthesized material. Fictional examples are labeled.
+- Selection and draft are memory-only, cleared on workspace switch/backup restore/refresh; no schema, database or extension change. Cap at 30 materials and 120,000 prompt characters; oversize prompts remain visible but cannot be copied/downloaded through the controls until reduced.
+- Eight Node test suites passed including privacy defaults, explicit source opt-in, unselected data exclusion, translated instructions and size guards. Real-account cross-device cloud acceptance remains pending.
