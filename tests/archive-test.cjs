@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),A=require('../archive.js');
+const c={title:'test',source:'https://chatgpt.com/c/test',capturedAt:'2026-12-17',scan:{top:true,bottom:true},messages:[{role:'assistant',text:'第一段🙂\n第二段 <script>'}]};
+const a=A.freeze(c,'P155-01');
+assert.equal(a.messages[0].text,c.messages[0].text);
+const n=A.makeAnnotation(a,1,0,5,'yellow','note','id1');assert.equal(n.quote,'第一段🙂');
+const m=A.makeAnnotation(a,1,2,8,'blue','overlap','id2');a.annotations.push(n,m);
+const seg=A.segments(a.messages[0].text,a.annotations);assert.equal(seg.map(x=>x.text).join(''),c.messages[0].text);assert(seg.some(x=>x.marks.length===2));assert.deepEqual(A.validate(a).annotations,a.annotations);
+assert.throws(()=>A.makeAnnotation(a,1,0,999,'yellow','','x'));assert.throws(()=>A.freeze(c,'bad code'));
+assert.throws(()=>A.validate({...a,annotations:[{...n,quote:'altered'}]}));assert.throws(()=>A.validate({...a,source:'https://example.com/'}));assert.throws(()=>A.validate({...a,annotations:[n,n]}));
+console.log('archive: freeze, exact offsets, overlap, restore validation passed');
