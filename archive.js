@@ -84,5 +84,17 @@ function indexText(groups,view,labels){
  }
  return lines.join('\n')
 }
-const api={COLORS,code,freeze,makeAnnotation,segments,validate,search,record,project,checkpoint,readState,chapters,shelf,readingIndex,indexText};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
+// Cloud RPC mutation payload; original text is sent only on explicit creation.
+function cloudMutation(id,old,next){
+ if(!code(id)||old&&(!Number.isSafeInteger(old.cloudRevision)||old.cloudRevision<1)||!old&&next===null)throw Error('invalid');
+ const op=next===null?'delete':old?'update':'create',data=next===null?null:validate(next);
+ if(data&&data.id!==id)throw Error('invalid');
+ if(old&&data&&data.frozenAt!==old.frozenAt)throw Error('immutable');
+ const args={op,book_code:id,expected_revision:old?.cloudRevision||0};
+ if(data&&new TextEncoder().encode(JSON.stringify(data)).length>1700000)throw {code:'54000'};
+ if(op==='create')args.body=data;
+ else if(op==='update'){args.body={annotations:data.annotations};if(data.reading)args.body.reading=data.reading}
+ return {args,data}
+}
+const api={COLORS,code,freeze,makeAnnotation,segments,validate,search,record,project,checkpoint,readState,chapters,shelf,readingIndex,indexText,cloudMutation};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
 })(globalThis);
