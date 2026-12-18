@@ -68,3 +68,18 @@ assert.deepEqual(A.cloudMutation(b.id,cloudBook,null).args,{op:'delete',book_cod
 assert.throws(()=>A.cloudMutation(b.id,{...b,cloudRevision:0},b));
 assert.throws(()=>A.cloudMutation(b.id,cloudBook,{...b,frozenAt:'2026-01-01T00:00:00Z'}));
 console.log('archive: cloud create/patch/delete payload, revision guard and minimum-data update PASS');
+const lib=A.libraryBackup([a,b,ex],'2026-12-19T00:00:00Z');
+assert.equal(lib.schema,'p155.archive-library.v1');
+assert.equal(lib.archives.length,3);
+assert.deepEqual(A.libraryRead(JSON.parse(JSON.stringify(lib))).map(x=>x.id),[a.id,b.id,ex.id]);
+assert.deepEqual(A.libraryRead(lib)[1].reading,b.reading);
+assert.deepEqual(A.libraryRead(lib)[0].annotations,a.annotations);
+assert.throws(()=>A.libraryRead({...lib,archives:[a,a]}));
+assert.throws(()=>A.libraryRead({...lib,archives:[{...a,annotations:[{...a.annotations[0],quote:'tampered'}]}]}));
+const restoration=A.restorePlan(A.libraryRead(lib),[a,ex]);
+assert.deepEqual(restoration.map(r=>[r.archive.id,r.collision]),[[a.id,true],[b.id,false],[ex.id,true]]);
+assert.equal(A.libraryStats([a,b]).marks,a.annotations.length+b.annotations.length);
+assert(A.libraryStats([a,b]).bytes>0);
+const recovered=A.recoveryCopy(b,'P155-99');assert.equal(recovered.id,'P155-99');assert.equal(recovered.frozenAt,b.frozenAt);assert.deepEqual(recovered.messages,b.messages);assert.deepEqual(recovered.annotations,b.annotations);assert.equal(b.id,'P155-02');
+assert.throws(()=>A.recoveryCopy(b,b.id));assert.throws(()=>A.recoveryCopy(b,'invalid code'));
+console.log('archive: full library backup and restore validation, collision skip plan, capacity and recovery copy PASS');

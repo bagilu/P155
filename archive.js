@@ -96,5 +96,13 @@ function cloudMutation(id,old,next){
  else if(op==='update'){args.body={annotations:data.annotations};if(data.reading)args.body.reading=data.reading}
  return {args,data}
 }
-const api={COLORS,code,freeze,makeAnnotation,segments,validate,search,record,project,checkpoint,readState,chapters,shelf,readingIndex,indexText,cloudMutation};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
+function libraryStats(archives){return {books:archives.length,messages:archives.reduce((n,a)=>n+a.messages.length,0),marks:archives.reduce((n,a)=>n+a.annotations.length,0),bytes:archives.reduce((n,a)=>n+new TextEncoder().encode(JSON.stringify(a)).length,0)}}
+function libraryBackup(archives,now=new Date().toISOString()){return {schema:'p155.archive-library.v1',exportedAt:now,archives:archives.map(validate)}}
+function libraryRead(data){
+ if(!data||data.schema!=='p155.archive-library.v1'||!Array.isArray(data.archives)||data.archives.length>1000)throw Error('invalid library');
+ const seen=new Set();return data.archives.map(a=>{const book=validate(a);if(seen.has(book.id))throw Error('duplicate backup code');seen.add(book.id);return book})
+}
+function restorePlan(incoming,existing){const ids=new Set(existing.map(a=>a.id));return incoming.map(a=>({archive:a,collision:ids.has(a.id)}))}
+function recoveryCopy(book,newCode){if(!code(newCode)||newCode===book.id)throw Error('invalid recovery code');return validate({...book,id:newCode})}
+const api={COLORS,code,freeze,makeAnnotation,segments,validate,search,record,project,checkpoint,readState,chapters,shelf,readingIndex,indexText,cloudMutation,libraryStats,libraryBackup,libraryRead,restorePlan,recoveryCopy};if(typeof module!=='undefined')module.exports=api;else g.P155Archive=api;
 })(globalThis);
