@@ -99,3 +99,14 @@ nav button.active{background:#fff;color:#143b3c;border-color:#fff}
 #archiveRecovery{background:#fff7e9;border:1px solid #d8b277;padding:12px;margin:12px 0;border-radius:8px}
 #archiveRecovery h3{margin:0 0 8px}
 #archiveRecoveryCode{max-width:180px}
+
+/* Cross-volume topic reading */
+.topicLayout{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin:16px 0}
+.topicControls{padding:16px;background:#f5f7f5;border:1px solid #dce4df;border-radius:8px;min-width:0}
+.topicControls label:not(.file){display:block;margin:0 0 8px}.topicControls input[type=search],.topicControls input[type=text],.topicControls select#topicSaved{width:100%}
+.topicControls .actions{margin:8px 0}.topicControls .actions select{max-width:100%}
+.topicBook{margin:18px 0 8px;padding:8px 0;border-bottom:1px solid #b7c8c3;color:#244d4b}
+.topicResult{padding:16px;margin:10px 0;border:1px solid #dce4df;border-left:4px solid #738f85;border-radius:6px;background:#fff}
+.topicResult .archiveExcerpt{white-space:pre-wrap;overflow-wrap:anywhere}.topicResult .topicNote{padding:10px;margin:8px 0;background:#f7f7f2;border:1px solid #e7e7de;border-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap}
+.topicResult .topicNote strong{display:block;color:#34534d;font-size:.88rem}.topicResult .topicNote p{margin:4px 0}.topicResult .actions{justify-content:space-between}
+@media(max-width:760px){.topicLayout{grid-template-columns:1fr}}

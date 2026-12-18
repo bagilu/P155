@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),T=require('../topic.js'),A=require('../archive.js');
+const make=(id,example=false)=>A.freeze({title:'topic',source:'https://chatgpt.com/c/fake',messages:[{role:'user',text:'ＧＥＯ 研究'},{role:'assistant',text:'語意相似性與證據'},{role:'assistant',text:'另一段文字'}]},id,example);
+const a=make('P155-02'),b=make('P155-10'),ex=make('DEMO-01',true);
+a.annotations.push(A.makeAnnotation(a,2,0,5,'yellow','GEO 研究構想','n1'));a.annotations.push(A.makeAnnotation(a,2,0,2,'blue','GEO','n2'));
+const base={scope:'personal',source:'both',match:'all',project:'*',query:'GEO 研究'};
+let r=T.search([b,ex,a],base,A.project);assert.deepEqual(r.map(x=>[x.archive.id,x.message.index,x.original,x.notes.length]),[['P155-02',1,true,0],['P155-02',2,false,1],['P155-10',1,true,0]]);
+assert.equal(T.search([a,b,ex],{...base,scope:'all',match:'any'},A.project).length,4);
+assert.deepEqual(T.search([a],{...base,source:'notes',match:'any'},A.project).map(x=>x.notes.length),[2]);
+assert.deepEqual(T.search([a],{...base,source:'original'},A.project).map(x=>x.message.index),[1]);
+assert.equal(T.search([a,b,ex],{...base,project:'DEMO'},A.project).length,0);
+assert.throws(()=>T.criteria({...base,query:' '}));
+const p=T.profile({id:'test-1',name:'GEO',...base});assert.deepEqual(T.read(T.pack([p])),[p]);assert(!JSON.stringify(T.pack([p])).includes('語意相似性'));
+assert.throws(()=>T.read(T.pack([p,p])));assert.equal(T.merge([p],[{...p,id:'test-2',name:'ｇｅｏ'}]).skipped,1);assert.equal(T.merge([p],[{...p,id:'test-2',name:'New'}]).added,1);
+console.log('Topic reading: original and annotation matching, AND/OR, NFKC, grouping, scope, profile validation and duplicate handling PASS');
